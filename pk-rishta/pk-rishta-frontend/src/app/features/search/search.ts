@@ -8,8 +8,6 @@ import { AuthService } from '../../core/services/auth.service';
 import { VisitService } from '../../core/services/visit.service';
 import { SeoService } from '../../core/services/seo.service';
 import { ProfileCardComponent } from '../../shared/components/profile-card/profile-card';
-import { AdSlotComponent } from '../../shared/components/ad-slot/ad-slot';
-import { ADSENSE_SLOTS, isAdSenseReady } from '../../core/constants/adsense';
 import {
   ALL_LOCATION_PROVINCES,
   OVERSEAS_COUNTRIES,
@@ -34,7 +32,7 @@ interface SearchFilters {
 
 @Component({
   selector: 'app-search',
-  imports: [FormsModule, RouterLink, ProfileCardComponent, AdSlotComponent],
+  imports: [FormsModule, RouterLink, ProfileCardComponent],
   template: `
     <div class="bg-page-header">
       <div class="container">
@@ -148,20 +146,7 @@ interface SearchFilters {
         </div>
       }
 
-      <!-- Left ad | Results | Right ad (ads only when AdSense is ready) -->
-      <div
-        class="search-layout"
-        [class.matching-layout]="matchingMode()"
-        [class.has-ads]="adsReady"
-      >
-        @if (adsReady) {
-          <aside class="ad-rail ad-left">
-            <div class="ad-sticky">
-              <app-ad-slot [slot]="slots.searchLeft" format="vertical" />
-            </div>
-          </aside>
-        }
-
+      <div class="search-layout" [class.matching-layout]="matchingMode()">
         <div class="results">
           @if (searchError()) {
             <div class="alert alert-error" style="margin-bottom: 1rem;">{{ searchError() }}</div>
@@ -208,21 +193,8 @@ interface SearchFilters {
                 <button class="btn btn-outline btn-sm" [disabled]="page() >= totalPages()" (click)="goPage(page() + 1)">Next →</button>
               </div>
             }
-            @if (adsReady) {
-              <div class="ad-mobile-bottom">
-                <app-ad-slot [slot]="slots.searchLeft" format="horizontal" />
-              </div>
-            }
           }
         </div>
-
-        @if (adsReady) {
-          <aside class="ad-rail ad-right">
-            <div class="ad-sticky">
-              <app-ad-slot [slot]="slots.searchRight" format="vertical" />
-            </div>
-          </aside>
-        }
       </div>
     </div>
   `,
@@ -334,8 +306,6 @@ export class SearchComponent implements OnInit {
   private readonly seo = inject(SeoService);
   readonly auth = inject(AuthService);
 
-  readonly slots = ADSENSE_SLOTS;
-  readonly adsReady = isAdSenseReady();
   profiles = signal<Profile[]>([]);
   loading = signal(false);
   page = signal(1);

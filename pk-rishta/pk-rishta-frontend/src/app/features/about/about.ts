@@ -51,6 +51,37 @@ import { SocialLinksComponent } from '../../shared/components/social-links/socia
       </section>
 
       <section class="content-card card animate-fade-in-up delay-4">
+        <h2>What you can read on Hum Rishta</h2>
+        <p>
+          The public site is a matrimonial guide as well as a directory. Anyone can read the About, Privacy, Terms,
+          Contact, and Blog pages without creating an account. Guides cover how Pakistani families search for a rishta,
+          which questions to ask before nikah, how to keep contact numbers private, and how overseas Pakistanis plan
+          meetings across cities and countries.
+        </p>
+        <p>
+          Member profiles publish education, profession, city, religion, marital status, and a short introduction when
+          the member has filled those fields. Phone numbers and complete street addresses stay hidden until both sides
+          request contact and an admin reviews the request. That split is deliberate: visitors should see real
+          matrimonial information, while private contact details stay with the families involved.
+        </p>
+      </section>
+
+      <section class="content-card card animate-fade-in-up delay-4">
+        <h2>Cities and communities we serve</h2>
+        <p>
+          Families use Hum Rishta from Lahore, Karachi, Islamabad, Rawalpindi, Faisalabad, Multan, Peshawar, Quetta,
+          Hyderabad, and smaller cities across Punjab, Sindh, Khyber Pakhtunkhwa, Balochistan, and Gilgit-Baltistan.
+          Overseas members in the United Kingdom, the United States, Canada, the UAE, Saudi Arabia, and other countries
+          can list their current country and still search profiles in Pakistan.
+        </p>
+        <p>
+          Search filters cover gender, age, city, province, marital status, religion, and education. The point of those
+          filters is a serious nikah search, not casual browsing. Parents are expected to take part, and members can
+          report a profile that looks fake, incomplete, or disrespectful.
+        </p>
+      </section>
+
+      <section class="content-card card animate-fade-in-up delay-4">
         <h2>Why Families Trust Us</h2>
         <ul class="trust-list">
           <li>Admin-verified contact sharing — numbers are never public</li>

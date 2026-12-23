@@ -223,7 +223,7 @@ export class BlogDetailComponent implements OnInit {
 
   get midAdIndex(): number {
     const len = this.post?.content?.length ?? 0;
-    if (len < 3) return -1;
+    if (len < 6) return -1;
     return Math.floor(len / 2) - 1;
   }
 

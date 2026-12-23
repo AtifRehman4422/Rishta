@@ -166,7 +166,7 @@ export class ForgotPasswordComponent {
         this.loading.set(false);
         this.step.set('otp');
         this.info.set(res.message || 'OTP sent');
-        this.startCountdown(res.data?.resend_after_seconds ?? 240);
+        this.startCountdown(res.data?.resend_after_seconds ?? 60);
       },
       error: (err) => {
         this.loading.set(false);
@@ -182,7 +182,7 @@ export class ForgotPasswordComponent {
       next: (res) => {
         this.loading.set(false);
         this.info.set(res.message || 'OTP resent');
-        this.startCountdown(res.data?.resend_after_seconds ?? 240);
+        this.startCountdown(res.data?.resend_after_seconds ?? 60);
       },
       error: (err) => {
         this.loading.set(false);

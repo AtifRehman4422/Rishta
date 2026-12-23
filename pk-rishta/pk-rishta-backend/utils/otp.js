@@ -4,7 +4,7 @@ const pool = require('../db');
 const { sendOtpEmail } = require('./mailer');
 
 const OTP_TTL_MINUTES = parseInt(process.env.OTP_TTL_MINUTES || '10', 10);
-const OTP_RESEND_SECONDS = parseInt(process.env.OTP_RESEND_SECONDS || '240', 10); // 4 minutes
+const OTP_RESEND_SECONDS = parseInt(process.env.OTP_RESEND_SECONDS || '60', 10);
 const OTP_MAX_ATTEMPTS = parseInt(process.env.OTP_MAX_ATTEMPTS || '5', 10);
 
 function generateOtpCode() {

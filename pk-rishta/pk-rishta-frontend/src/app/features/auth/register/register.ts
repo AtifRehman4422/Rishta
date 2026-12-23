@@ -36,7 +36,7 @@ import { GuidePopupComponent } from '../../../shared/components/guide-popup/guid
         <form class="auth-form" (ngSubmit)="onVerifyOtp()" novalidate>
           <p class="otp-hint">
             An OTP has been sent to <strong>{{ pendingEmail }}</strong>.
-            Resend becomes available after 4 minutes.
+            You can resend the code after 1 minute.
           </p>
           <div class="form-group">
             <label class="form-label">Enter 6-digit OTP *</label>
@@ -539,7 +539,7 @@ export class RegisterComponent {
         this.pendingEmail = res.data?.email || this.form.email;
         this.otpStep.set(true);
         this.info.set(res.message || 'OTP sent to your email');
-        this.startResendCountdown(res.data?.resend_after_seconds ?? 240);
+        this.startResendCountdown(res.data?.resend_after_seconds ?? 60);
       },
       error: (err) => {
         this.loading.set(false);
@@ -575,7 +575,7 @@ export class RegisterComponent {
       next: (res) => {
         this.loading.set(false);
         this.info.set(res.message || 'OTP resent');
-        this.startResendCountdown(res.data?.resend_after_seconds ?? 240);
+        this.startResendCountdown(res.data?.resend_after_seconds ?? 60);
       },
       error: (err) => {
         this.loading.set(false);

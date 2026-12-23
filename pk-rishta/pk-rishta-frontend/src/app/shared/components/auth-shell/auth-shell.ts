@@ -43,7 +43,7 @@ import { FloatingHeartsComponent } from '../floating-hearts/floating-hearts';
             </ul>
 
             <div class="brand-stats animate-fade-in-up delay-4">
-              <div class="stat"><strong>6K+</strong><span>Profiles</span></div>
+              <div class="stat"><strong>Private</strong><span>Contact</span></div>
               <div class="stat-divider"></div>
               <div class="stat"><strong>100%</strong><span>Halal</span></div>
               <div class="stat-divider"></div>

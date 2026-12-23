@@ -489,7 +489,7 @@ export class LoginComponent implements OnInit {
         if (body?.code === 'EMAIL_NOT_VERIFIED' || body?.data?.requires_otp) {
           this.otpStep.set(true);
           this.info.set(body?.message || 'OTP sent to your email');
-          this.startResendCountdown(body?.data?.resend_after_seconds ?? 240);
+          this.startResendCountdown(body?.data?.resend_after_seconds ?? 60);
           return;
         }
         this.error.set(body?.message || 'Login failed');
@@ -524,7 +524,7 @@ export class LoginComponent implements OnInit {
       next: (res) => {
         this.loading.set(false);
         this.info.set(res.message || 'OTP resent');
-        this.startResendCountdown(res.data?.resend_after_seconds ?? 240);
+        this.startResendCountdown(res.data?.resend_after_seconds ?? 60);
       },
       error: (err) => {
         this.loading.set(false);

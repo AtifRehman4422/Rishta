@@ -85,6 +85,7 @@ export class AdSlotComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     if (!this.ready || this.pushed) return;
+    ensureAdSenseScript(this.client);
     try {
       window.adsbygoogle = window.adsbygoogle || [];
       window.adsbygoogle.push({});
@@ -97,4 +98,16 @@ export class AdSlotComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     // no-op — AdSense manages its own DOM nodes
   }
+}
+
+/** Load the AdSense library only on screens that actually render an ad unit. */
+function ensureAdSenseScript(client: string): void {
+  if (typeof document === 'undefined') return;
+  if (document.querySelector('script[data-hum-adsense]')) return;
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;
+  script.crossOrigin = 'anonymous';
+  script.setAttribute('data-hum-adsense', '1');
+  document.head.appendChild(script);
 }

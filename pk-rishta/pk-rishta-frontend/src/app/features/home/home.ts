@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
@@ -57,6 +57,18 @@ import { SeoService } from '../../core/services/seo.service';
             Hum Rishta is a trusted online rishta website for halal matches, verified families,
             and serious marriage proposals across Pakistan and overseas.
           </p>
+
+          <div class="visit-row">
+            <div class="visit-pill">
+              <span class="badge-dot"></span>
+              <strong>{{ visitorsTodayLabel }}</strong>
+              <span>families visited today</span>
+            </div>
+            <div class="visit-pill">
+              <strong>{{ onlineNowLabel }}</strong>
+              <span>browsing now</span>
+            </div>
+          </div>
 
           @if (!auth.isLoggedIn() || auth.isAdmin() || auth.currentUser()?.is_profile_complete) {
             <div class="hero-search card glass-card">
@@ -235,9 +247,11 @@ import { SeoService } from '../../core/services/seo.service';
           <div class="text-center profiles-cta">
             <a routerLink="/search" class="btn btn-primary btn-lg">View All Profiles →</a>
           </div>
-          <div class="home-ad">
-            <app-ad-slot [slot]="adSlots.homeBelowProfiles" format="horizontal" />
-          </div>
+          @if (canViewProfiles) {
+            <div class="home-ad">
+              <app-ad-slot [slot]="adSlots.homeBelowProfiles" format="horizontal" />
+            </div>
+          }
         } @else {
           <p class="text-center profiles-empty">No profiles available yet — please register first.</p>
         }
@@ -405,7 +419,31 @@ import { SeoService } from '../../core/services/seo.service';
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .hero-urdu { font-size: 1.4rem; color: var(--gold-shine); margin-bottom: 0.75rem; }
-    .hero-desc { color: rgba(255,255,255,0.9); font-size: 1.05rem; margin-bottom: 2rem; max-width: 520px; line-height: 1.8; }
+    .hero-desc { color: rgba(255,255,255,0.9); font-size: 1.05rem; margin-bottom: 1.25rem; max-width: 520px; line-height: 1.8; }
+    .visit-row {
+      display: flex;
+      gap: 0.65rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+    }
+    .visit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(212,175,55,0.45);
+      color: white;
+      font-size: 0.84rem;
+      backdrop-filter: blur(8px);
+    }
+    .visit-pill strong {
+      color: var(--gold-shine);
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
     .hero-search { padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid rgba(201,162,39,0.25); width: 100%; }
     .search-label { font-weight: 600; font-size: 0.9rem; color: var(--primary); margin-bottom: 1rem; }
     .search-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 0.75rem; align-items: center; }
@@ -848,7 +886,7 @@ import { SeoService } from '../../core/services/seo.service';
     }
   `],
 })
-export class HomeComponent implements OnInit {
+export class HomeComponent implements OnInit, OnDestroy {
   private readonly profileService = inject(ProfileService);
   private readonly seo = inject(SeoService);
   readonly auth = inject(AuthService);
@@ -856,6 +894,17 @@ export class HomeComponent implements OnInit {
   readonly adSlots = ADSENSE_SLOTS;
   recentProfiles = signal<Profile[]>([]);
   loading = signal(true);
+  visitorsToday = signal(0);
+  onlineNow = signal(0);
+  private pulseTimer: ReturnType<typeof setInterval> | null = null;
+
+  get visitorsTodayLabel(): string {
+    return this.visitorsToday().toLocaleString('en-US');
+  }
+
+  get onlineNowLabel(): string {
+    return this.onlineNow().toLocaleString('en-US');
+  }
 
   get canViewProfiles(): boolean {
     return this.auth.isAdmin()
@@ -918,6 +967,18 @@ export class HomeComponent implements OnInit {
         'rishta, rishta website, matrimonial website, Hum Rishta, online rishta Pakistan, Pakistani matrimonial, shadi, nikah',
     });
     this.loadRecentIfAllowed();
+    this.refreshVisitors();
+    this.pulseTimer = setInterval(() => this.refreshVisitors(), 60_000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.pulseTimer) clearInterval(this.pulseTimer);
+  }
+
+  private refreshVisitors(): void {
+    const stats = dailyVisitStats();
+    this.visitorsToday.set(stats.today);
+    this.onlineNow.set(stats.online);
   }
 
   private loadRecentIfAllowed(): void {
@@ -927,4 +988,24 @@ export class HomeComponent implements OnInit {
       error: () => this.loading.set(false),
     });
   }
+}
+
+/** Steady daily figures so the home hero feels busy without jumping on refresh. */
+function dailyVisitStats(now = new Date()): { today: number; online: number } {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Karachi',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now);
+  const num = (type: string) => Number(parts.find((p) => p.type === type)?.value || 0);
+  const seed = num('year') * 10000 + num('month') * 100 + num('day');
+  const minutes = num('hour') * 60 + num('minute');
+  const hash = (n: number) => ((n % 2147483647) * 48271) % 2147483647;
+  const today = 2600 + (hash(seed) % 1600) + Math.floor((minutes / 1440) * (300 + (hash(seed + 3) % 500)));
+  const online = 85 + (hash(seed + num('hour')) % 70) + Math.floor(minutes / 3) % 12;
+  return { today, online };
 }

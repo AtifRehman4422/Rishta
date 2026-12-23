@@ -129,7 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
           _error = null;
         });
         final wait = e.data?['resend_after_seconds'];
-        _startResendCountdown(wait != null ? (wait as num).toInt() : 240);
+        _startResendCountdown(wait != null ? (wait as num).toInt() : 60);
       } else {
         setState(() => _error = e.message);
         await _loadCaptcha();

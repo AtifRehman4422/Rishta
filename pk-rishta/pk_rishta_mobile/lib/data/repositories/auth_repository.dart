@@ -49,7 +49,7 @@ class AuthRepository {
     return OtpStartResult(
       email: (data['email'] as String?) ?? (payload['email'] as String? ?? ''),
       purpose: (data['purpose'] as String?) ?? 'email_verify',
-      resendAfterSeconds: (data['resend_after_seconds'] as num?)?.toInt() ?? 240,
+      resendAfterSeconds: (data['resend_after_seconds'] as num?)?.toInt() ?? 60,
       message: null,
     );
   }
@@ -76,7 +76,7 @@ class AuthRepository {
     return OtpStartResult(
       email: (data['email'] as String?) ?? email,
       purpose: (data['purpose'] as String?) ?? purpose,
-      resendAfterSeconds: (data['resend_after_seconds'] as num?)?.toInt() ?? 240,
+      resendAfterSeconds: (data['resend_after_seconds'] as num?)?.toInt() ?? 60,
     );
   }
 
@@ -86,7 +86,7 @@ class AuthRepository {
     return OtpStartResult(
       email: (data['email'] as String?) ?? email,
       purpose: (data['purpose'] as String?) ?? 'password_reset',
-      resendAfterSeconds: (data['resend_after_seconds'] as num?)?.toInt() ?? 240,
+      resendAfterSeconds: (data['resend_after_seconds'] as num?)?.toInt() ?? 60,
     );
   }
 

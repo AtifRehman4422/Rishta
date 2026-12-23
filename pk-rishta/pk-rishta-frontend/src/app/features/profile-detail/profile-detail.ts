@@ -277,9 +277,11 @@ import {
             </div>
           }
 
-          <div class="detail-ad detail-ad-top">
-            <app-ad-slot [slot]="adSlots.profileDetailTop" format="horizontal" />
-          </div>
+          @if (showProfileAds) {
+            <div class="detail-ad detail-ad-top">
+              <app-ad-slot [slot]="adSlots.profileDetailTop" format="horizontal" />
+            </div>
+          }
 
           <div class="content-grid">
             <div class="main-col">
@@ -458,9 +460,11 @@ import {
               }
             </div>
           </div>
-          <div class="detail-ad detail-ad-bottom">
-            <app-ad-slot [slot]="adSlots.profileDetailBottom" format="horizontal" />
-          </div>
+          @if (showProfileAds) {
+            <div class="detail-ad detail-ad-bottom">
+              <app-ad-slot [slot]="adSlots.profileDetailBottom" format="horizontal" />
+            </div>
+          }
           <div style="margin-top: 2rem">
             <a routerLink="/search" class="btn btn-outline">← Back to Search</a>
           </div>
@@ -775,6 +779,16 @@ export class ProfileDetailComponent implements OnInit {
   }
 
   profile = signal<Profile | null>(null);
+
+  /** Ads only beside a profile that already has real public details. */
+  get showProfileAds(): boolean {
+    const p = this.profile();
+    if (!p) return false;
+    const about = (p.about_me || '').trim();
+    const filled = [p.education, p.profession, p.city, p.religion, p.caste, p.marital_status]
+      .filter((value) => !!String(value || '').trim()).length;
+    return about.length >= 80 || filled >= 4;
+  }
   accessStatus = signal<ContactAccessStatus | null>(null);
   loading = signal(true);
   requesting = signal(false);
